@@ -29,6 +29,7 @@ h2{font:700 20px Fraunces,serif;text-align:left;margin:18px 0 6px}
 #boost{font-weight:700;margin:6px 0}#boost[hidden]{display:none}#boost div{height:8px;border-radius:4px;background:var(--card);overflow:hidden}#boost i{display:block;height:100%;background:var(--sun)}
 #fact{font-size:14px;min-height:40px;margin:8px 0}
 .qty{display:flex;gap:4px;margin:4px 0}.qty button{flex:1;padding:6px 0;border:2px solid var(--grass);border-radius:8px;background:var(--card);color:var(--ink);font:700 14px Karla,system-ui,sans-serif;cursor:pointer}.qty button.on{background:var(--grass);color:#fff}
+.field{display:block;width:100%;margin:5px 0;padding:9px;border:2px solid var(--grass);border-radius:10px;background:var(--card);color:var(--ink);font:16px Karla,system-ui,sans-serif}
 #news{min-height:62px;border-bottom:3px solid var(--sun);margin:4px 0}
 #slab{position:relative;width:240px;height:240px;margin:14px auto;border:0;border-radius:50%;background:#6d7276;font-size:96px;cursor:pointer;touch-action:manipulation;box-shadow:0 10px 0 #0004;transition:transform .08s}
 #slab:active{transform:scale(.94)}
@@ -71,7 +72,12 @@ section{display:none;min-height:40vh}section.on{display:block;animation:in .3s}
 <p id="fact"></p>
 <nav><button data-t="shop">Helpers</button><button data-t="ups">Upgrades</button><button data-t="awards">Awards</button><button data-t="next">New lot</button><button data-t="menu">Menu</button></nav>
 <section id="shop"></section><section id="ups"></section><section id="awards"></section><section id="next"></section>
-<section id="menu"><div id="stats"></div><button class="row" id="reset">Start over</button></section>
+<section id="menu"><div id="stats"></div>
+<h2>Ideas and bugs</h2>
+<select id="kind" class="field" aria-label="Type"><option>New idea</option><option>Bug report</option></select>
+<textarea id="msg" class="field" rows="4" aria-label="Your message" placeholder="What should we add, or what went wrong?"></textarea>
+<button class="row" id="send">Send on GitHub</button>
+<p id="sent" aria-live="polite"></p><button class="row" id="reset">Start over</button></section>
 </main>
 <button id="bird" hidden aria-label="Catch the golden bird">🐦</button>
 <script>
@@ -172,6 +178,14 @@ showFact();setInterval(showFact,12000);
 const tab=t=>document.querySelector(`[data-t="${t}"]`);
 function open_(t){document.querySelectorAll('.bought').forEach(x=>x.classList.remove('bought'));document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===t));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>open_(b.dataset.t));
+$('send').onclick=()=>{
+  const m=$('msg').value.trim();
+  if(!m){$('sent').textContent='Write your message first.';return}
+  const url='https://github.com/Adirking/rewild/issues/new?title='+encodeURIComponent($('kind').value+': '+m.split('\n')[0].slice(0,60))+'&body='+encodeURIComponent(m.slice(0,1500));
+  window.open(url,'_blank','noopener');
+  const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent='Open it here';a.style.color='inherit';
+  $('sent').replaceChildren('GitHub should open with your message filled in. Submit it there. Nothing opened? ',a);
+};
 let sure=false;
 $('reset').onclick=()=>{
   if(!sure){sure=true;$('reset').textContent='Tap again to erase everything';setTimeout(()=>{sure=false;$('reset').textContent='Start over'},4000);return}
