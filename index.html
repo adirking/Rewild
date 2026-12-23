@@ -31,8 +31,11 @@ h2{font:700 20px Fraunces,Rubik,serif;text-align:start;margin:18px 0 6px}
 .qty{display:flex;gap:4px;margin:4px 0}.qty button{flex:1;padding:6px 0;border:2px solid var(--grass);border-radius:8px;background:var(--card);color:var(--ink);font:700 14px Karla,Rubik,system-ui,sans-serif;cursor:pointer}.qty button.on{background:var(--grass);color:#fff}
 .field{display:block;width:100%;margin:5px 0;padding:9px;border:2px solid var(--grass);border-radius:10px;background:var(--card);color:var(--ink);font:16px Karla,Rubik,system-ui,sans-serif}
 #lang{display:block;margin-inline-start:auto;padding:6px 12px;border:2px solid var(--grass);border-radius:8px;background:var(--card);color:var(--ink);font:700 14px Karla,Rubik,system-ui,sans-serif;cursor:pointer}
+html,body{overscroll-behavior:none;overflow-x:hidden}
+body{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#msg{-webkit-user-select:text;user-select:text}
 #news{min-height:62px;border-bottom:3px solid var(--sun);margin:4px 0}
-#slab{position:relative;width:240px;height:240px;margin:14px auto;border:0;border-radius:50%;background:#6d7276;font-size:96px;cursor:pointer;touch-action:manipulation;box-shadow:0 10px 0 #0004;transition:transform .08s}
+#slab{position:relative;width:240px;height:240px;margin:14px auto;border:0;border-radius:50%;background:#6d7276;font-size:96px;cursor:pointer;touch-action:pan-y;box-shadow:0 10px 0 #0004;transition:transform .08s}
 #slab:active{transform:scale(.94)}
 .pop{position:fixed;pointer-events:none;font-weight:700;font-size:22px;animation:up .8s forwards}
 @keyframes up{to{transform:translateY(-60px);opacity:0}}
