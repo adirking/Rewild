@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rewild</title>
+<meta name="claude:search" content="Rewild (formerly Unpave) is a reverse clicker game in the style of Cookie Clicker. You tap a slab of pavement to earn seeds, buy helpers and upgrades, catch golden birds and watch a gray city turn green.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Karla:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--bg:#e4e7e4;--ink:#20302a;--card:#fff;--grass:#4f8a43;--sun:#f2c14e;color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#17211d;--ink:#e8efe6;--card:#24322b;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#17211d;--ink:#e8efe6;--card:#24322b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Karla,system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:14px;text-align:center}
+h1,#seeds{font:700 34px Fraunces,serif;margin:0}
+h2{font:700 20px Fraunces,serif;text-align:left;margin:18px 0 6px}
+.award{margin:6px 0;padding:8px 12px;border-radius:10px;background:var(--card);text-align:left}
+#garden{min-height:44px;font-size:30px;display:flex;justify-content:center;gap:8px}
+[class^=h-]{display:inline-block;font-style:normal}
+.h-0{animation:moss 2.4s ease-in-out infinite}@keyframes moss{50%{transform:scale(1.25)}}
+.h-1{animation:worm 1.2s ease-in-out infinite}@keyframes worm{50%{transform:scaleX(.65) translateX(5px)}}
+.h-2{animation:hop 1.4s ease-in-out infinite}@keyframes hop{30%{transform:translateY(-12px)}60%{transform:none}}
+.h-3{animation:roots 3s ease-in-out infinite alternate;transform-origin:bottom}@keyframes roots{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.h-4{animation:gnaw .5s ease-in-out infinite alternate}@keyframes gnaw{to{transform:rotate(18deg) translateY(2px)}}
+.h-5{animation:drift 3.5s ease-in-out infinite alternate}@keyframes drift{from{transform:translateX(-7px)}to{transform:translateX(7px)}}
+.h-6{animation:waddle 1.6s ease-in-out infinite}@keyframes waddle{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.h-7{animation:rumble 4s linear infinite}@keyframes rumble{80%,90%,100%{transform:none}83%,87%{transform:translateX(-3px)}85%{transform:translateX(3px)}}
+#boost{font-weight:700;margin:6px 0}#boost[hidden]{display:none}#boost div{height:8px;border-radius:4px;background:var(--card);overflow:hidden}#boost i{display:block;height:100%;background:var(--sun)}
+#fact{font-size:14px;min-height:40px;margin:8px 0}
+.qty{display:flex;gap:4px;margin:4px 0}.qty button{flex:1;padding:6px 0;border:2px solid var(--grass);border-radius:8px;background:var(--card);color:var(--ink);font:700 14px Karla,system-ui,sans-serif;cursor:pointer}.qty button.on{background:var(--grass);color:#fff}
+#news{min-height:62px;border-bottom:3px solid var(--sun);margin:4px 0}
+#slab{position:relative;width:240px;height:240px;margin:14px auto;border:0;border-radius:50%;background:#6d7276;font-size:96px;cursor:pointer;touch-action:manipulation;box-shadow:0 10px 0 #0004;transition:transform .08s}
+#slab:active{transform:scale(.94)}
+.pop{position:fixed;pointer-events:none;font-weight:700;font-size:22px;animation:up .8s forwards}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+.row{display:flex;gap:10px;align-items:center;width:100%;margin:5px 0;padding:9px 12px;border:2px solid var(--grass);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.row[hidden]{display:none}
+.row:disabled{opacity:.5;cursor:default}
+.row i{font-style:normal;font-size:28px}
+.row span{flex:1}
+.row b{font-size:22px}
+#bird{position:fixed;font-size:52px;background:var(--sun);border:0;border-radius:50%;width:76px;height:76px;cursor:pointer;z-index:2}
+@media(prefers-reduced-motion:reduce){.pop{display:none}#slab{transition:none}}
+nav{position:sticky;top:env(safe-area-inset-top,0px);display:flex;gap:4px;background:var(--bg);padding:8px 0;z-index:1}
+nav button{flex:1;padding:9px 0;border:0;border-radius:8px;background:var(--card);color:var(--ink);font:700 13px Karla,system-ui,sans-serif;cursor:pointer;transition:background .2s,transform .2s}
+nav button.on{background:var(--grass);color:#fff;transform:translateY(-2px)}
+nav button.dot::after{content:" •";color:var(--sun)}
+section{display:none;min-height:40vh}section.on{display:block;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+#slab span{display:block;animation:sway 3s ease-in-out infinite}
+@keyframes sway{50%{transform:translateY(-8px) rotate(6deg)}}
+.bit{position:fixed;pointer-events:none;font-size:20px;animation:fly .7s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(240deg);opacity:0}}
+.bought{animation:buy .4s}@keyframes buy{40%{transform:scale(1.04);background:var(--sun)}}
+.news{animation:in .5s}
+#bird{animation:flap .7s ease-in-out infinite alternate}
+@keyframes flap{from{transform:translateY(-8px) rotate(-10deg)}to{transform:translateY(8px) rotate(10deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bit{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Rewild</h1>
+<div id="seeds"></div>
+<div id="rate"></div>
+<button id="slab" aria-label="Break the pavement"></button>
+<div id="garden" aria-hidden="true"></div>
+<div id="boost" hidden><span></span><div><i></i></div></div>
+<p id="news" aria-live="polite">Tap the pavement. Something is waiting underneath.</p>
+<p id="fact"></p>
+<nav><button data-t="shop">Helpers</button><button data-t="ups">Upgrades</button><button data-t="awards">Awards</button><button data-t="next">New lot</button><button data-t="menu">Menu</button></nav>
+<section id="shop"></section><section id="ups"></section><section id="awards"></section><section id="next"></section>
+<section id="menu"><div id="stats"></div><button class="row" id="reset">Start over</button></section>
+</main>
+<button id="bird" hidden aria-label="Catch the golden bird">🐦</button>
+<script>
+const $=id=>document.getElementById(id);
+// icon, name, base price, seeds per second
+const H=[['🌱','Moss',15,.1],['🐛','Earthworms',100,1],['🐐','Goat',1100,8],['🌳','Tree roots',12000,47],['🦫','Beaver',130000,260],['🌧️','Rain cloud',1400000,1400],['🐻','Bear',20000000,7800],['🌋','Mountain',330000000,44000]];
+const story=[[100,'“Dear Ana, they’re paving the meadow on Monday. I saved some seeds.”'],[2000,'A rusty sign: “More parking means more happiness.”'],[50000,'“The frogs stopped singing tonight.” A page torn from a diary.'],[1e6,'A mural shows where the river ran: straight under this lot.'],[5e7,'A blueprint for a machine labelled “Pave Forever.” It’s still switched on somewhere.']];
+// saves store awards by position, so only ever add to the end
+const A=[
+['First crack',s=>s.taps>=1,'Tap the pavement once.'],
+['Busy thumb',s=>s.taps>=500,'Tap 500 times.'],
+['Goat herd',s=>s.own[2]>=10,'Own 10 goats.'],
+['Forest floor',s=>s.total>=1e5,'Grow 100,000 seeds in one lot.'],
+['Bird friend',s=>s.birds>=3,'Catch 3 golden birds.'],
+['Millionaire gardener',s=>s.total>=1e6,'Grow 1 million seeds in one lot.'],
+['Wild again',s=>s.total>=1e9,'Grow 1 billion seeds in one lot.'],
+['Green shoots',s=>s.total>=1000,'Grow 1,000 seeds in one lot.'],
+['Soft carpet',s=>s.own[0]>=25,'Own 25 patches of moss.'],
+['Wriggly crew',s=>s.own[1]>=10,'Own 10 earthworms.'],
+['Deep roots',s=>s.own[3]>=5,'Own 5 tree roots.'],
+['Dam fine',s=>s.own[4]>=1,'Invite a beaver.'],
+['Forecast: growth',s=>s.own[5]>=1,'Call in a rain cloud.'],
+['Big neighbor',s=>s.own[6]>=1,'Welcome a bear.'],
+['Move mountains',s=>s.own[7]>=1,'Raise a mountain.'],
+['Full house',s=>s.own.every(n=>n>0),'Own at least one of every helper.'],
+['Tinkerer',s=>s.ups.length>=5,'Buy 5 upgrades in one lot.'],
+['Heavy machinery',s=>s.ups.includes('c2'),'Buy the recycled jackhammer.'],
+['Tireless thumb',s=>s.taps>=5000,'Tap 5,000 times.'],
+['Flock leader',s=>s.birds>=15,'Catch 15 golden birds.'],
+['Fresh start',s=>s.lots>=1,'Move to a new lot.'],
+['City gardener',s=>s.lots>=5,'Free 5 lots.']
+];
+const fresh=()=>({seeds:0,total:0,taps:0,birds:0,own:H.map(()=>0),ups:[],got:[],lots:0,t:Date.now()});
+let s=fresh(),boost=0;
+try{
+  const v=JSON.parse(localStorage.getItem('unpave2'));
+  if(v)s=Object.assign(s,v);
+  else{const o=JSON.parse(localStorage.getItem('unpave'));if(o)s.seeds=s.total=Math.floor(o.seeds)||0}
+}catch(e){}
+// upgrades: each helper doubles at 1 and 10 owned; three tap upgrades
+const U=[];
+H.forEach((h,k)=>[[1,10],[10,100]].forEach(([need,x])=>U.push({id:'h'+k+need,k,icon:h[0],name:(need>1?'Thriving ':'Happy ')+h[1],text:h[1]+' work twice as hard',cost:h[2]*x,show:()=>s.own[k]>=need})));
+[[100,'Sturdy boots'],[5000,'Pickaxe'],[500000,'Jackhammer (recycled)']].forEach(([c,n],j)=>U.push({id:'c'+j,tap:1,icon:'⛏️',name:n,text:'Taps also earn 3% of your seeds per second and count double',cost:c,show:()=>s.total>=c/2}));
+const fmt=n=>n<1e6?Math.floor(n).toLocaleString('en'):new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:2}).format(n);
+const mult=()=>(1+s.lots*.5)*(Date.now()<boost?7:1);
+const sps=()=>H.reduce((a,h,k)=>a+h[3]*s.own[k]*2**U.filter(u=>u.k===k&&s.ups.includes(u.id)).length,0)*mult();
+const power=()=>{const n=s.ups.filter(i=>i[0]=='c').length;return 2**n*mult()+sps()*.03*n};
+const cost=k=>Math.ceil(H[k][2]*1.15**s.own[k]);
+const earn=n=>{const before=s.total;s.seeds+=n;s.total+=n;story.forEach(([at,m])=>{if(before<at&&s.total>=at)$('news').textContent=m})};
+function row(box,fn){const b=document.createElement('button');b.className='row';b.onclick=()=>{fn();b.classList.remove('bought');void b.offsetWidth;b.classList.add('bought')};b.onanimationend=()=>b.classList.remove('bought');$(box).append(b);return b}
+const set=(el,h)=>{if(el._h!==h)el.innerHTML=el._h=h};
+const shop=H.map((h,k)=>row('shop',()=>{const d=deal(k);if(s.seeds>=d.c){s.seeds-=d.c;s.own[k]+=d.n;draw()}}));
+const ups=U.map(u=>row('ups',()=>{if(s.seeds>=u.cost&&!s.ups.includes(u.id)){s.seeds-=u.cost;s.ups.push(u.id);draw()}}));
+const need=()=>1e6*4**s.lots;
+let qty=1;
+function deal(k){
+  if(qty){let c=0;for(let i=0;i<qty;i++)c+=Math.ceil(H[k][2]*1.15**(s.own[k]+i));return{n:qty,c}}
+  let n=0,c=0,p=cost(k);while(c+p<=s.seeds){c+=p;n++;p=Math.ceil(H[k][2]*1.15**(s.own[k]+n))}
+  return n?{n,c}:{n:1,c:p};
+}
+const bar=document.createElement('div');bar.className='qty';$('shop').prepend(bar);
+[1,2,5,10,0].forEach(q=>{const b=document.createElement('button');b.textContent=q?q+'×':'Max';b.className=q===qty?'on':'';b.onclick=()=>{qty=q;bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};bar.append(b)});
+const next=row('next',()=>{if(s.total<need())return;const k=s;s=fresh();s.lots=k.lots+1;s.got=k.got;s.birds=k.birds;s.taps=k.taps;boost=0;$('news').textContent='A new gray lot. Your seeds remember how to grow.';draw()});
+$('slab').onclick=e=>{
+  const n=power();s.taps++;earn(n);
+  const p=document.createElement('span');p.className='pop';p.textContent='+'+fmt(n);
+  const r=$('slab').getBoundingClientRect();
+  p.style.left=(e.clientX||r.x+120)+'px';p.style.top=(e.clientY||r.y+40)-30+'px';
+  document.body.append(p);setTimeout(()=>p.remove(),800);
+  for(let i=0;i<5;i++){const c=document.createElement('span');c.className='bit';c.textContent=s.total<2000?'🪨':'🍃';c.style.left=p.style.left;c.style.top=p.style.top;c.style.setProperty('--x',(Math.random()*200-100)+'px');c.style.setProperty('--y',(Math.random()*160-60)+'px');document.body.append(c);setTimeout(()=>c.remove(),700)}
+  draw();
+};
+function draw(){
+  set($('seeds'),fmt(s.seeds)+' seeds');
+  $('rate').textContent=(sps()<10?sps().toFixed(1):fmt(sps()))+' per second';
+  const left=boost-Date.now();$('boost').hidden=left<=0;
+  if(left>0){$('boost').firstChild.textContent='7× bird boost: '+Math.ceil(left/1000)+'s left';$('boost').querySelector('i').style.width=left/300+'%'}
+  set($('garden'),H.map((h,k)=>s.own[k]?`<span class="h-${k}">${h[0]}</span>`:'').join(''));
+  const stage=s.total<100?0:s.total<2000?1:s.total<50000?2:s.total<1e6?3:4;
+  set($('slab'),'<span>'+['🚗','🌱','🌼','🌳','🏞️'][stage]+'</span>');
+  $('slab').style.background=['#6d7276','#77806c','#718e5b','#5d924b','#4f8a43'][stage];
+  shop.forEach((b,k)=>{b.hidden=k>0&&!s.own[k]&&s.total<H[k][2]/2;set(b,`<i class="h-${k}">${H[k][0]}</i><span>${H[k][1]} ×${deal(k).n}<br>${fmt(deal(k).c)} seeds, +${+(H[k][3]*deal(k).n).toFixed(1)} a second</span><b>${s.own[k]}</b>`);b.disabled=s.seeds<deal(k).c});
+  U.forEach((u,j)=>{const b=ups[j];b.hidden=s.ups.includes(u.id)||!u.show();set(b,`<i>${u.icon}</i><span>${u.name}, ${fmt(u.cost)} seeds<br>${u.text}</span>`);b.disabled=s.seeds<u.cost});
+  A.forEach(([n,ok],j)=>{if(!s.got.includes(j)&&ok(s)){s.got.push(j);$('news').textContent='Award: '+n}});
+  set($('awards'),`<h2>${s.got.length} of ${A.length} found</h2>`+A.map(([n,,h],j)=>{const g=s.got.includes(j);return `<p class="award">${g?'🏅':'🔒'} <b>${g?n:'???'}</b><br>${h}</p>`}).join(''));
+  set(next,`<i>🕊️</i><span>Move to a new lot (restart with +50% earnings, forever)<br>Needs ${fmt(need())} seeds grown here. Lots freed: ${s.lots}</span>`);next.disabled=s.total<need();
+  set($('stats'),`<p>Seeds ever grown: ${fmt(s.total)}<br>Taps: ${fmt(s.taps)}<br>Per tap: ${fmt(power())}<br>Golden birds: ${s.birds}</p>`);
+  tab('shop').classList.toggle('dot',shop.some(b=>!b.hidden&&!b.disabled));
+  tab('ups').classList.toggle('dot',ups.some(b=>!b.hidden&&!b.disabled));
+  tab('next').classList.toggle('dot',!next.disabled);
+  if($('news').textContent!==shown){shown=$('news').textContent;const n=$('news');n.classList.remove('news');void n.offsetWidth;n.classList.add('news')}
+}
+let shown='';
+const facts=['Some bamboo can grow almost a metre in a single day.','Botanically, a banana is a berry but a strawberry isn’t.','Mosses have no true roots. They soak up water mostly through their surface.','Some bristlecone pines are more than 4,800 years old.','Young sunflowers turn to follow the sun across the sky.','A Venus flytrap shuts only after its hairs are touched twice in quick succession.','Scientists grew a date palm from a seed about 2,000 years old.','The tallest coast redwoods stand over 110 metres high.','Touch a Mimosa pudica and it folds up its leaves.','Vanilla comes from the seed pods of an orchid.','Duckweeds called Wolffia are the smallest flowering plants.'];
+let factI=Math.floor(Math.random()*facts.length);
+function showFact(){const f=$('fact');f.textContent='🌿 Plant fact: '+facts[factI++%facts.length];f.classList.remove('news');void f.offsetWidth;f.classList.add('news')}
+showFact();setInterval(showFact,12000);
+const tab=t=>document.querySelector(`[data-t="${t}"]`);
+function open_(t){document.querySelectorAll('.bought').forEach(x=>x.classList.remove('bought'));document.querySelectorAll('section').forEach(x=>x.classList.toggle('on',x.id===t));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.t===t))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>open_(b.dataset.t));
+let sure=false;
+$('reset').onclick=()=>{
+  if(!sure){sure=true;$('reset').textContent='Tap again to erase everything';setTimeout(()=>{sure=false;$('reset').textContent='Start over'},4000);return}
+  sure=false;$('reset').textContent='Start over';s=fresh();boost=0;save();$('news').textContent='Back to bare pavement.';draw();
+};
+open_('shop');
+function save(){s.t=Date.now();try{localStorage.setItem('unpave2',JSON.stringify(s))}catch(e){}}
+// offline earnings, up to 8 hours at half speed
+const away=sps()*Math.min(28800,(Date.now()-s.t)/1000)*.5;
+if(away>=1){earn(away);$('news').textContent='While you were away, nature grew '+fmt(away)+' seeds.'}
+let last=Date.now();
+setInterval(()=>{const now=Date.now();earn(sps()*(now-last)/1000);last=now;draw();save()},200);
+const bird=$('bird');
+function fly(){setTimeout(()=>{bird.style.left=10+Math.random()*70+'vw';bird.style.top=15+Math.random()*65+'vh';bird.hidden=false;setTimeout(()=>{bird.hidden=true;fly()},10000)},40000+Math.random()*60000)}
+bird.onclick=()=>{
+  bird.hidden=true;s.birds++;
+  if(Math.random()<.5){boost=Date.now()+30000;$('news').textContent='The bird sings: 7× earnings for 30 seconds.'}
+  else{const g=50+Math.min(s.seeds*.15,sps()*900);earn(g);$('news').textContent='The bird dropped '+fmt(g)+' seeds.'}
+  draw();
+};
+fly();draw();
+</script>
+</body>
+</html>
